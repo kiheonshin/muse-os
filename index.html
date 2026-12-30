@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse OS Live</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f7f1e5;color:#2b2118;margin:0;padding:24px}
+  h1{font-size:20px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:760px}
+  .card{background:#fffdf8;border:1px solid #e5d9c3;border-radius:14px;padding:16px}
+  .label{font-size:12px;color:#8a7a5f} .value{font-size:24px;font-weight:700;margin-top:4px}
+  .bar{height:8px;background:#eee2cb;border-radius:4px;margin-top:8px;overflow:hidden}
+  .fill{height:100%;background:#006bff} #updated{color:#8a7a5f;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Muse OS Live</h1>
+<p id="updated">불러오는 중…</p>
+<div class="grid">
+  <div class="card"><div class="label">CPU 부하 (1분 / 코어)</div><div class="value" id="cpu">–</div><div class="bar"><div class="fill" id="cpuBar"></div></div></div>
+  <div class="card"><div class="label">메모리 사용</div><div class="value" id="mem">–</div><div class="bar"><div class="fill" id="memBar"></div></div></div>
+  <div class="card"><div class="label">디스크 사용</div><div class="value" id="disk">–</div><div class="bar"><div class="fill" id="diskBar"></div></div></div>
+  <div class="card"><div class="label">가동 시간</div><div class="value" id="uptime">–</div></div>
+</div>
+<script>
+const gb = b => (b/1073741824).toFixed(1) + ' GiB';
+async function load(){
+  try{
+    const r = await fetch('stats.json?t=' + Date.now());
+    const s = await r.json();
+    const cpuPct = Math.min(100, s.load_1m / s.cpu_cores * 100);
+    document.getElementById('cpu').textContent = cpuPct.toFixed(0) + '%';
+    document.getElementById('cpuBar').style.width = cpuPct + '%';
+    const memUsed = s.mem_total_bytes - s.mem_available_bytes;
+    const memPct = memUsed / s.mem_total_bytes * 100;
+    document.getElementById('mem').textContent = gb(memUsed) + ' / ' + gb(s.mem_total_bytes);
+    document.getElementById('memBar').style.width = memPct + '%';
+    const diskUsed = s.disk_total_bytes - s.disk_free_bytes;
+    const diskPct = diskUsed / s.disk_total_bytes * 100;
+    document.getElementById('disk').textContent = gb(diskUsed) + ' / ' + gb(s.disk_total_bytes);
+    document.getElementById('diskBar').style.width = diskPct + '%';
+    const h = Math.floor(s.uptime_seconds/3600), m = Math.floor(s.uptime_seconds%3600/60);
+    document.getElementById('uptime').textContent = h + '시간 ' + m + '분';
+    document.getElementById('updated').textContent = '갱신: ' + s.updated_at + ' (5분마다)';
+  }catch(e){
+    document.getElementById('updated').textContent = '수치를 불러오지 못했어요. 다시 시도 중…';
+  }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

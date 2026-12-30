@@ -1,0 +1,12 @@
+{
+  "updated_at": "2026-12-30T23:12:20+0900",
+  "cpu_cores": 4,
+  "load_1m": 1.13,
+  "load_5m": 0.33,
+  "load_15m": 0.15,
+  "mem_total_bytes": 8386322432,
+  "mem_available_bytes": 305315840,
+  "disk_total_bytes": 161042399232,
+  "disk_free_bytes": 157538185216,
+  "uptime_seconds": 3763
+}
